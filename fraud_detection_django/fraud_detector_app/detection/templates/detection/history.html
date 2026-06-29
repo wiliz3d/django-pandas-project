@@ -1,0 +1,57 @@
+{% extends "detection/base.html" %}
+{% block title %}History · Fraud Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Audit Log</p>
+  <h2>Transaction History</h2>
+  <p>Every transaction checked through this system, manual and bulk combined.</p>
+</div>
+
+<div class="filters">
+  <a href="?" class="{% if not source and not risk %}active{% endif %}">All</a>
+  <a href="?source=manual" class="{% if source == 'manual' %}active{% endif %}">Manual Only</a>
+  <a href="?source=bulk" class="{% if source == 'bulk' %}active{% endif %}">Bulk Only</a>
+  <a href="?risk=fraud" class="{% if risk == 'fraud' %}active{% endif %}">Fraud Only</a>
+  <a href="?risk=legit" class="{% if risk == 'legit' %}active{% endif %}">Legit Only</a>
+</div>
+
+<div class="card">
+  {% if page_obj %}
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Source</th><th>Batch</th><th>Amount</th><th>Risk</th><th>Probability</th><th>Checked At</th></tr>
+    </thead>
+    <tbody>
+      {% for t in page_obj %}
+      <tr>
+        <td>#{{ t.id }}</td>
+        <td>{{ t.get_source_display }}</td>
+        <td>{{ t.batch_label|default:"—" }}</td>
+        <td>{{ t.amount|floatformat:2 }}</td>
+        <td><span class="badge {% if t.predicted_class == 1 %}badge-high{% else %}badge-low{% endif %}">{{ t.risk_label }}</span></td>
+        <td>{{ t.fraud_probability|floatformat:3 }}</td>
+        <td>{{ t.checked_at|date:"d M Y, H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if source %}&source={{ source }}{% endif %}{% if risk %}&risk={{ risk }}{% endif %}">← Previous</a>
+    {% endif %}
+    <span class="stat-sub">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if source %}&source={{ source }}{% endif %}{% if risk %}&risk={{ risk }}{% endif %}">Next →</a>
+    {% endif %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">○</div>
+    <p>No transactions match this filter yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

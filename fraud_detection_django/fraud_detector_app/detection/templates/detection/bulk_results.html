@@ -1,0 +1,44 @@
+{% extends "detection/base.html" %}
+{% block title %}Batch Results · Fraud Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Batch Results</p>
+  <h2>{{ summary.batch_label }}</h2>
+  <p>{{ summary.total_rows }} transactions checked · {{ summary.fraud_flagged }} flagged as fraud</p>
+</div>
+
+<div class="btn-row" style="margin-bottom: 20px;">
+  <a href="{% url 'detection:download_bulk_results' summary.download_filename %}" class="btn">Download Full Results (CSV)</a>
+  <a href="{% url 'detection:bulk_upload' %}" class="btn btn-ghost">Upload Another Batch</a>
+</div>
+
+<div class="card">
+  <h3>Highest-Risk Transactions (top {{ summary.preview|length }} shown, sorted by risk)</h3>
+  {% if summary.preview %}
+  <table>
+    <thead>
+      <tr><th>Time</th><th>Amount</th><th>Risk</th><th>Probability</th></tr>
+    </thead>
+    <tbody>
+      {% for row in summary.preview %}
+      <tr>
+        <td>{{ row.Time|floatformat:0 }}</td>
+        <td>{{ row.Amount|floatformat:2 }}</td>
+        <td>
+          {% if row.predicted_class == 1 %}
+            <span class="badge badge-high">High</span>
+          {% else %}
+            <span class="badge badge-low">Low</span>
+          {% endif %}
+        </td>
+        <td>{{ row.fraud_probability|floatformat:3 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No rows found in the uploaded file.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "detection/base.html" %}
+{% block title %}Check Transaction · Fraud Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Manual Check</p>
+  <h2>Check a Single Transaction</h2>
+  <p>
+    The source dataset only contains <strong>Time</strong>, <strong>Amount</strong>, and 28 anonymized
+    features (V1-V28) — no merchant or location data exists in the original records. Enter an amount and time,
+    or load a real transaction from the dataset to see the model in action.
+  </p>
+</div>
+
+<div class="btn-row" style="margin-bottom: 20px;">
+  <a href="?sample=legit" class="btn btn-ghost">↻ Load a real legitimate transaction</a>
+  <a href="?sample=fraud" class="btn btn-ghost">↻ Load a real fraud transaction</a>
+</div>
+
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid-2">
+      <div class="field">
+        <label for="{{ form.time_value.id_for_label }}">{{ form.time_value.label }}</label>
+        {{ form.time_value }}
+        {% if form.time_value.errors %}<div class="help" style="color:var(--red)">{{ form.time_value.errors|striptags }}</div>{% endif %}
+      </div>
+      <div class="field">
+        <label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+        {{ form.amount }}
+        {% if form.amount.errors %}<div class="help" style="color:var(--red)">{{ form.amount.errors|striptags }}</div>{% endif %}
+      </div>
+    </div>
+
+    <details class="advanced">
+      <summary>Advanced: V1–V28 anonymized features (defaults to 0.0, auto-filled by "Load a real transaction")</summary>
+      <div class="v-grid">
+        {% for field in form %}
+          {% if field.name|slice:":1" == "V" %}
+            <div class="field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </details>
+
+    <div class="btn-row">
+      <button type="submit" class="btn">Check Transaction</button>
+    </div>
+  </form>
+
+  {% if result %}
+  <div class="result-panel">
+    <p class="stat-label">Result</p>
+    <p class="result-headline {% if result.risk_label == 'High' %}high{% else %}low{% endif %}">
+      Fraud Risk: {{ result.risk_label }}
+    </p>
+    <div class="gauge-track">
+      <div class="gauge-fill" style="width: {{ result.probability }}%;"></div>
+    </div>
+    <p class="stat-sub">Fraud probability: {{ result.probability }}% · Amount checked: {{ result.amount|floatformat:2 }}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

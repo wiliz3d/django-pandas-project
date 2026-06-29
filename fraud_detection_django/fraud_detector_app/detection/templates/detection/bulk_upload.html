@@ -1,0 +1,35 @@
+{% extends "detection/base.html" %}
+{% block title %}Bulk Upload · Fraud Console{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Batch Processing</p>
+  <h2>Bulk Transaction Upload</h2>
+  <p>Upload a CSV of transactions to chek them all at once. Every row is scored and logged to your history.</p>
+</div>
+
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="field">
+      <label for="{{ form.csv_file.id_for_label }}">{{ form.csv_file.label }}</label>
+      {{ form.csv_file }}
+      <p class="help">{{ form.csv_file.help_text }}</p>
+      {% if form.csv_file.errors %}<div class="help" style="color:var(--red)">{{ form.csv_file.errors|striptags }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="{{ form.batch_label.id_for_label }}">{{ form.batch_label.label }}</label>
+      {{ form.batch_label }}
+      <p class="help">{{ form.batch_label.help_text }}</p>
+    </div>
+    <div class="btn-row">
+      <button type="submit" class="btn">Run Check</button>
+    </div>
+  </form>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <h3>Expected CSV format</h3>
+  <p class="stat-sub">Columns required: <code>Time, V1, V2, ... V28, Amount</code>. A <code>Class</code> column is allowed but ignored. I can export a sample directly from your test dataset, or use a slice of MY original creditcard.csv (minus the Class column) to try this out.</p>
+</div>
+{% endblock %}
